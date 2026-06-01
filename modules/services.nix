@@ -91,7 +91,7 @@
       path = [ pkgs.flatpak ];
       script = ''
         flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-        flatpak install -y flathub com.github.GithubDesktop
+        flatpak install -y flathub io.github.shiftey.Desktop
       '';
     };
     
