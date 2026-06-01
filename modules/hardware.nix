@@ -7,6 +7,7 @@
 }:
 {
   hardware = {
+
     enableRedistributableFirmware = true;
     sane = {
       enable = true;

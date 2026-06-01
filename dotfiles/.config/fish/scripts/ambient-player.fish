@@ -1,25 +1,48 @@
 #!/usr/bin/env fish
 
-set AUDIO_DIR "$HOME/Music/ambient"
-set POLL_INTERVAL 10  # seconds between silence checks
+set AUDIO_DIR "$HOME/Music/Ambient"
+set POLL_INTERVAL 10
 set MPV_PID ""
 
+set played_files
+
 function pick_random_file
-    set files (find $AUDIO_DIR -type f \( -name "*.mp3" -o -name "*.flac" -o -name "*.ogg" -o -name "*.wav" -o -name "*.m4a" \) 2>/dev/null)
+    set files (find -L $AUDIO_DIR -type f \( -name "*.mp3" -o -name "*.flac" -o -name "*.ogg" -o -name "*.wav" -o -name "*.m4a" \) 2>/dev/null)
     if test (count $files) -eq 0
         echo "No audio files found in $AUDIO_DIR" >&2
         exit 1
     end
-    echo $files[(random 1 (count $files))]
+    # filter out recently played
+    set candidates
+    for f in $files
+        if not contains $f $played_files
+            set candidates $candidates $f
+        end
+    end
+    # if all played, reset
+    if test (count $candidates) -eq 0
+        set played_files
+        set candidates $files
+    end
+    set chosen $candidates[(random 1 (count $candidates))]
+    set played_files $played_files $chosen
+    echo $chosen
+end
+
+function start_playback
+    set file (pick_random_file)
+    mpv --no-video --really-quiet --volume=0 --input-ipc-server=$SOCKET "$file" &
+    set MPV_PID $last_pid
+    for vol in 5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80 85 90 95 100
+        sleep 0.1
+        echo '{ "command": ["set_property", "volume", '$vol'] }' | socat - $SOCKET 2>/dev/null
+    end
 end
 
 function other_audio_playing
-    # Check for running Stream/Output/Audio nodes that aren't us
-    set our_pid (echo $MPV_PID)
     pw-dump 2>/dev/null | python3 -c "
 import json, sys
 data = json.load(sys.stdin)
-our_pid = '$our_pid'
 for node in data:
     if node.get('type') != 'PipeWire:Interface:Node':
         continue
@@ -28,11 +51,9 @@ for node in data:
         continue
     if node.get('info', {}).get('state') != 'running':
         continue
-    # skip ourselves
-    pid = str(props.get('application.process.id', ''))
-    if pid == our_pid:
+    name = props.get('application.name', '')
+    if name == 'mpv':
         continue
-    # skip silent/corked streams
     if str(props.get('pulse.corked', 'false')).lower() == 'true':
         continue
     print('yes')
@@ -61,17 +82,14 @@ function is_mpv_running
     kill -0 $MPV_PID 2>/dev/null
 end
 
-# Cleanup on exit
 trap stop_playback EXIT INT TERM
 
 while true
     if other_audio_playing
-        # Something else is playing — stop our ambient track
         if is_mpv_running
             stop_playback
         end
     else
-        # Nothing else playing — ensure we're playing
         if not is_mpv_running
             start_playback
         end

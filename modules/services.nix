@@ -14,7 +14,6 @@
         layout = "us";
         variant = "";
       };
-      videoDrivers = [ "nvidia" ];
     };
     displayManager.ly = {
       enable = true;

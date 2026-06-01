@@ -68,7 +68,6 @@
     mission-center
     lm_sensors
     inxi
-    nvtopPackages.nvidia
     #anydesk
 
     # Network and internet tools

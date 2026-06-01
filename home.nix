@@ -86,10 +86,6 @@ in
       GTK_USE_PORTAL = "1";
       NIXOS_XDG_OPEN_USE_PORTAL = "1";
 
-      # NVIDIA specific
-      __GLX_VENDOR_LIBRARY_NAME = "nvidia";
-      GBM_BACKEND = "nvidia-drm";
-
       # Localization
       LC_ALL = "en_US.UTF-8";
 

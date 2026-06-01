@@ -82,6 +82,5 @@
     backupFileExtension = "hm-backup";
   };
 
-  drivers.nvidia.enable = true;
   system.stateVersion = "25.11";
 }

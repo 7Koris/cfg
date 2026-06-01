@@ -30,7 +30,6 @@
       homeDirectory = "/home/${userName}";
       userDescription = "";
       system = "x86_64-linux";
-      hostName = "ventures";
       timeZone = "US/Pacific";
       pkgs = import nixpkgs {
         inherit system;
@@ -38,7 +37,9 @@
       };
     in
     {
-      nixosConfigurations.${hostName} = nixpkgs.lib.nixosSystem {
+
+      # Desktop
+      nixosConfigurations.ashtwin = nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = {
           inherit
@@ -47,14 +48,16 @@
             homeDirectory
             userDescription
             system
-            hostName
             timeZone
             ;
+            hostName = "ashtwin";
+
         };
         modules = [
-          ./modules/configuration.nix
           inputs.home-manager.nixosModules.default
           stylix.nixosModules.stylix
+          ./modules/ashtwin.nix # Hardware configuration
+          ./modules/configuration.nix
           ./modules/noctalia.nix
           ./modules/networking.nix
           ./modules/boot.nix
@@ -67,15 +70,52 @@
           ./modules/hardware.nix
           ./modules/fonts.nix
           ./modules/nix-config.nix
-          ./modules/hardware-configuration.nix
           ./modules/vm-guest-services.nix
           # ./modules/local-hardware-clock.nix
 
-          # Drivers (change for your system)
+          # Drivers
           ./modules/nvidia-drivers.nix
           # .modules/nvidia-prime-drivers.nix # uncomment for laptop
-          #.modules/intel-drivers.nix
-          #.modules/amd-drivers.nix
+          #./modules/intel-drivers.nix
+          #./modules/amd-drivers.nix
+        ];
+      };
+
+      # Laptop
+      nixosConfigurations.brittlehollow = nixpkgs.lib.nixosSystem {
+        inherit system;
+        specialArgs = {
+          inherit
+            inputs
+            userName
+            homeDirectory
+            userDescription
+            system
+            timeZone
+            ;
+            hostName = "brittlehollow";
+        };
+        modules = [
+          inputs.home-manager.nixosModules.default
+          stylix.nixosModules.stylix
+          ./modules/brittlehollow.nix # Hardware configuration
+          ./modules/configuration.nix
+          ./modules/noctalia.nix
+          ./modules/networking.nix
+          ./modules/boot.nix
+          ./modules/system-packages.nix
+          ./modules/services.nix
+          ./modules/security.nix
+          ./modules/style.nix
+          ./modules/default-applications.nix
+          ./modules/user.nix
+          ./modules/hardware.nix
+          ./modules/fonts.nix
+          ./modules/nix-config.nix
+          ./modules/vm-guest-services.nix
+          # ./modules/local-hardware-clock.nix
+
+          ./modules/intel-drivers.nix
         ];
       };
     };
